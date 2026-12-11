@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EL PANTEÓN DEL ACERO — Torneo de los 64 Espadachines</title>
+
+  <!-- Google Fonts: Cinzel (títulos editoriales) e Inter (interfaz legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0d11',
+            slateDark: '#14171f',
+            slateCard: '#191d27',
+            borderSubtle: '#262b38',
+            goldAged: '#c9a65b',
+            goldLight: '#dfc17f',
+            steelCold: '#8fa3b8',
+            crimsonMuted: '#a83232',
+            crimsonSoft: '#7f2424',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0d11;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image: radial-gradient(circle at 50% 0%, rgba(201, 166, 91, 0.06) 0%, rgba(11, 13, 17, 0) 55%);
+      min-height: 100vh;
+    }
+
+    /* Scrollbars sobrios */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262b38;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a4256;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .glass-panel {
+      background: rgba(20, 23, 31, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .bracket-column {
+      min-width: 270px;
+      max-width: 290px;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-goldAged/30 selection:text-goldLight">
+
+  <!-- BARRA SUPERIOR FIJA -->
+  <header class="sticky top-0 z-40 border-b border-borderSubtle glass-panel">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Marca -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-goldAged/20 to-obsidian border border-goldAged/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-goldAged" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
+                <path d="M13 19l6-6" />
+                <path d="M16 16l4 4" />
+                <path d="M19 21l2-2" />
+                <path d="M9.5 17.5L21 6V3h-3L6.5 14.5" />
+                <path d="M11 19l-6-6" />
+                <path d="M8 16l-4 4" />
+                <path d="M5 21l-2-2" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-goldLight leading-tight">
+                EL PANTEÓN DEL ACERO
+              </h1>
+              <p class="text-xs text-steelCold tracking-wide">
+                Torneo de los 64 Espadachines · Edición de Debate
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONMUTADOR DE VERSIÓN GLOBAL (CANON vs VOTACIÓN DEL GRUPO) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="inline-flex items-center p-1 rounded-lg bg-obsidian border border-borderSubtle">
+            <button id="btn-version-canon" onclick="setVersion('canon')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-goldAged"></span>
+              Versión Canon
+            </button>
+            <button id="btn-version-group" onclick="setVersion('group')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-steelCold"></span>
+              Votación del Grupo
+            </button>
+          </div>
+
+          <!-- Sub-selector de Canon (solo visible en Versión Canon) -->
+          <div id="canon-submode-wrap" class="inline-flex items-center p-1 rounded-lg bg-obsidian border border-borderSubtle">
+            <button id="btn-canon-full" onclick="setCanonMode('full')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all" title="Con biología, magia, mutaciones y equipo original">
+              Pleno Poder
+            </button>
+            <button id="btn-canon-pure" onclick="setCanonMode('pure')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all" title="Mismo cuerpo humano, acero mundano, sin magia">
+              Igualdad Física
+            </button>
+          </div>
+
+          <!-- Exportar / Importar -->
+          <div class="flex items-center gap-1.5 ml-auto lg:ml-0">
+            <button onclick="exportState()" class="px-2.5 py-1.5 rounded-lg bg-slateCard hover:bg-borderSubtle border border-borderSubtle text-xs text-steelCold hover:text-white transition-colors" title="Exportar torneo a JSON">
+              Exportar
+            </button>
+            <button onclick="triggerImport()" class="px-2.5 py-1.5 rounded-lg bg-slateCard hover:bg-borderSubtle border border-borderSubtle text-xs text-steelCold hover:text-white transition-colors" title="Importar torneo desde JSON">
+              Importar
+            </button>
+            <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="handleImportFile(event)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN PRINCIPAL (PESTAÑAS) -->
+      <nav class="flex items-center gap-1 mt-3 pt-2 border-t border-borderSubtle/60 overflow-x-auto">
+        <button id="tab-bracket" onclick="setTab('bracket')" class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Cuadro de Torneo
+        </button>
+        <button id="tab-quick" onclick="setTab('quick')" class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Duelo Rápido (1 vs 1)
+        </button>
+        <button id="tab-catalog" onclick="setTab('catalog')" class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Catálogo y Añadir (<span id="catalog-count-badge">64</span>)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================== -->
+    <!-- VISTA A: CUADRO DE TORNEO                  -->
+    <!-- ========================================== -->
+    <section id="view-bracket" class="space-y-5 fade-in">
+      <!-- Banner de Campeones (aparece cuando hay campeón Canon o Grupo) -->
+      <div id="champion-banner" class="hidden rounded-xl border border-goldAged/40 bg-gradient-to-r from-slateDark via-slateCard to-slateDark p-5 shadow-lg">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-goldAged/15 border border-goldAged/50 flex items-center justify-center text-goldAged font-cinzel text-xl font-bold">
+              ♛
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-widest text-goldAged font-semibold">Trono del Panteón del Acero</p>
+              <h2 class="font-cinzel text-xl font-bold text-white">Campeones del Torneo</h2>
+            </div>
+          </div>
+          <div id="champion-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto"></div>
+        </div>
+      </div>
+
+      <!-- Barra de Controles del Torneo -->
+      <div class="rounded-xl bg-slateDark border border-borderSubtle p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Tamaño del Torneo -->
+          <div class="flex items-center gap-2">
+            <label for="tournament-size" class="text-xs uppercase tracking-wider text-steelCold font-semibold">Tamaño:</label>
+            <select id="tournament-size" onchange="changeTournamentSize(Number(this.value))" class="bg-obsidian border border-borderSubtle rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-goldAged">
+              <option value="8">8 Espadachines</option>
+              <option value="16">16 Espadachines</option>
+              <option value="32">32 Espadachines</option>
+              <option value="64" selected>64 Espadachines</option>
+            </select>
+          </div>
+
+          <div class="h-5 w-px bg-borderSubtle hidden sm:block"></div>
+
+          <!-- Botones de ayuda rápida -->
+          <button onclick="fillRandomSlots()" class="px-3 py-1.5 rounded-lg bg-slateCard hover:bg-borderSubtle border border-borderSubtle text-xs sm:text-sm text-gray-200 transition-colors">
+            Rellenar huecos aleatoriamente
+          </button>
+          <button onclick="loadAll64ByConferences()" class="px-3 py-1.5 rounded-lg bg-goldAged/15 hover:bg-goldAged/25 border border-goldAged/40 text-xs sm:text-sm text-goldLight transition-colors">
+            Cargar los 64 por Conferencias
+          </button>
+          <button onclick="requestClearBracket()" class="px-3 py-1.5 rounded-lg bg-crimsonMuted/15 hover:bg-crimsonMuted/30 border border-crimsonMuted/40 text-xs sm:text-sm text-red-300 transition-colors">
+            Vaciar cuadro
+          </button>
+        </div>
+
+        <!-- Simulación rápida (Canon) y Navegación de Rondas -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-simulate-round" onclick="simulateCurrentRound()" class="px-3 py-1.5 rounded-lg bg-goldAged text-obsidian font-semibold text-xs sm:text-sm hover:bg-goldLight transition-colors">
+            Simular Ronda Actual (Canon)
+          </button>
+          <div id="round-selector-pills" class="flex items-center gap-1 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Leyenda informativa -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-steelCold px-1">
+        <p id="bracket-mode-hint">
+          Haz clic en cualquier casilla de Ronda 1 para asignar un espadachín, o pulsa en un cruce listo para abrir la Arena de Duelo.
+        </p>
+        <div class="flex items-center gap-4">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Coincide con Canon</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-crimsonMuted"></span> Discrepancia con Canon</span>
+        </div>
+      </div>
+
+      <!-- Contenedor del Cuadro (Scroll Horizontal Fluido) -->
+      <div id="bracket-container" class="flex gap-5 overflow-x-auto pb-6 items-start">
+        <!-- Se renderiza dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA B: DUELO RÁPIDO (1 VS 1 LIBRE)       -->
+    <!-- ========================================== -->
+    <section id="view-quick" class="hidden space-y-6 fade-in">
+      <div class="rounded-xl bg-slateDark border border-borderSubtle p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-cinzel text-xl font-bold text-goldLight">Arena de Duelo Libre</h2>
+            <p class="text-sm text-steelCold">Enfrenta a dos espadachines cualesquiera al instante fuera del torneo.</p>
+          </div>
+          <button onclick="randomizeQuickDuel()" class="px-4 py-2 rounded-lg bg-slateCard hover:bg-borderSubtle border border-borderSubtle text-sm text-goldLight transition-colors">
+            Emparejamiento Aleatorio
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+          <!-- Combatiente 1 -->
+          <div class="md:col-span-5">
+            <label class="block text-xs uppercase tracking-wider text-steelCold mb-1.5">Combatiente A</label>
+            <button onclick="openPickerForQuick(1)" id="quick-p1-btn" class="w-full text-left p-4 rounded-xl bg-obsidian border border-borderSubtle hover:border-goldAged/60 transition-all">
+              <!-- Rellenado por JS -->
+            </button>
+          </div>
+
+          <!-- VS -->
+          <div class="md:col-span-1 flex flex-col items-center justify-center py-2">
+            <span class="font-cinzel text-2xl font-bold text-goldAged">VS</span>
+          </div>
+
+          <!-- Combatiente 2 -->
+          <div class="md:col-span-5">
+            <label class="block text-xs uppercase tracking-wider text-steelCold mb-1.5">Combatiente B</label>
+            <button onclick="openPickerForQuick(2)" id="quick-p2-btn" class="w-full text-left p-4 rounded-xl bg-obsidian border border-borderSubtle hover:border-goldAged/60 transition-all">
+              <!-- Rellenado por JS -->
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-center">
+          <button onclick="launchQuickDuelArena()" class="px-8 py-3 rounded-xl bg-goldAged hover:bg-goldLight text-obsidian font-cinzel font-bold tracking-wider text-sm sm:text-base transition-all shadow-lg shadow-goldAged/10">
+            INICIAR DUELO EN LA ARENA
+          </button>
+        </div>
+      </div>
+
+      <!-- Historial de Duelos Rápidos -->
+      <div class="rounded-xl bg-slateDark border border-borderSubtle p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-cinzel text-lg font-semibold text-white">Historial de Duelos Rápidos</h3>
+          <button onclick="clearQuickHistory()" class="text-xs text-steelCold hover:text-red-300 transition-colors">Limpiar historial</button>
+        </div>
+        <div id="quick-history-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rellenado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA C: CATÁLOGO Y AÑADIR ESPADACHÍN      -->
+    <!-- ========================================== -->
+    <section id="view-catalog" class="hidden space-y-6 fade-in">
+      <!-- Filtros y Botón Añadir -->
+      <div class="rounded-xl bg-slateDark border border-borderSubtle p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+          <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar por nombre, obra, arma o estilo..." class="w-full sm:w-72 bg-obsidian border border-borderSubtle rounded-lg px-3.5 py-2 text-sm text-white placeholder-steelCold/60 focus:outline-none focus:border-goldAged" />
+          <select id="catalog-conf-filter" onchange="renderCatalog()" class="bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged">
+            <option value="all">Todas las Conferencias</option>
+            <option value="I">Conf. I: Literatura Fantástica y Grimdark</option>
+            <option value="II">Conf. II: Clásicos, Histórica y Sci-Fi</option>
+            <option value="III">Conf. III: Cine y Televisión</option>
+            <option value="IV">Conf. IV: Videojuegos, Manga y Anime</option>
+            <option value="Custom">Personalizados</option>
+          </select>
+          <select id="catalog-tier-filter" onchange="renderCatalog()" class="bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged">
+            <option value="all">Todos los Niveles</option>
+            <option value="Mítico">Mítico</option>
+            <option value="Sobrenatural">Sobrenatural</option>
+            <option value="Cúspide Humana">Cúspide Humana</option>
+            <option value="Esgrima Clásica">Esgrima Clásica</option>
+          </select>
+        </div>
+        <button onclick="openAddCharacterModal()" class="px-4 py-2 rounded-lg bg-goldAged hover:bg-goldLight text-obsidian font-semibold text-sm transition-colors whitespace-nowrap">
+          + Añadir Espadachín
+        </button>
+      </div>
+
+      <!-- Rejilla de Fichas -->
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Rellenado por JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: SELECTOR DE ESPADACHÍN              -->
+  <!-- ========================================== -->
+  <div id="picker-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slateDark border border-borderSubtle rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
+        <div>
+          <h3 id="picker-title" class="font-cinzel text-lg font-bold text-goldLight">Seleccionar Espadachín</h3>
+          <p class="text-xs text-steelCold">Filtra por nombre o conferencia. Los ya asignados en el cuadro aparecen bloqueados.</p>
+        </div>
+        <button onclick="closePickerModal()" class="p-2 rounded-lg hover:bg-borderSubtle text-steelCold hover:text-white">✕</button>
+      </div>
+      <div class="p-4 border-b border-borderSubtle flex flex-col sm:flex-row gap-2">
+        <input id="picker-search" type="text" oninput="renderPickerList()" placeholder="Buscar espadachín..." class="flex-1 bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+        <select id="picker-conf" onchange="renderPickerList()" class="bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged">
+          <option value="all">Todas las Conferencias</option>
+          <option value="I">Conf. I: Fantasía y Grimdark</option>
+          <option value="II">Conf. II: Clásicos y Sci-Fi</option>
+          <option value="III">Conf. III: Cine y TV</option>
+          <option value="IV">Conf. IV: Juegos, Manga y Anime</option>
+          <option value="Custom">Personalizados</option>
+        </select>
+        <button id="picker-clear-slot-btn" onclick="clearPickedSlot()" class="hidden px-3 py-2 rounded-lg bg-crimsonMuted/20 border border-crimsonMuted/40 text-xs text-red-300 hover:bg-crimsonMuted/30">
+          Vaciar casilla
+        </button>
+      </div>
+      <div id="picker-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Rellenado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ARENA DE DUELO                      -->
+  <!-- ========================================== -->
+  <div id="arena-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-slateDark border border-goldAged/30 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl my-auto">
+      <!-- Cabecera de Arena -->
+      <div class="px-5 py-4 border-b border-borderSubtle bg-obsidian/70 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="arena-subtitle" class="text-xs uppercase tracking-widest text-goldAged font-semibold">Arena de Duelo</span>
+          <h2 id="arena-title" class="font-cinzel text-lg sm:text-xl font-bold text-white">Enfrentamiento Directo</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="arena-sync-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium border"></span>
+          <button onclick="closeArenaModal()" class="p-2 rounded-lg hover:bg-borderSubtle text-steelCold hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <!-- Cuerpo de Arena -->
+      <div id="arena-body" class="p-4 sm:p-6 overflow-y-auto space-y-6">
+        <!-- Se renderiza dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AÑADIR ESPADACHÍN PERSONALIZADO     -->
+  <!-- ========================================== -->
+  <div id="add-char-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slateDark border border-borderSubtle rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="font-cinzel text-lg font-bold text-goldLight">Añadir Espadachín al Panteón</h3>
+        <button onclick="closeAddCharacterModal()" class="p-2 rounded-lg hover:bg-borderSubtle text-steelCold hover:text-white">✕</button>
+      </div>
+      <form id="add-char-form" onsubmit="handleAddCharacter(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Nombre *</label>
+            <input required id="new-name" type="text" placeholder="Ej: Rand al'Thor" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+          </div>
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Obra *</label>
+            <input required id="new-work" type="text" placeholder="Ej: La Rueda del Tiempo" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Arma icónica *</label>
+            <input required id="new-weapon" type="text" placeholder="Ej: Callandor / Espada de la Garza" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+          </div>
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Nivel</label>
+            <select id="new-tier" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged">
+              <option value="Mítico">Mítico</option>
+              <option value="Sobrenatural">Sobrenatural</option>
+              <option value="Cúspide Humana" selected>Cúspide Humana</option>
+              <option value="Esgrima Clásica">Esgrima Clásica</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-steelCold mb-1">Estilo de combate *</label>
+          <input required id="new-style" type="text" placeholder="Ej: Formas de la Garza y canalización" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+        </div>
+        <div>
+          <label class="block text-xs text-steelCold mb-1">Rasgos clave (separados por coma)</label>
+          <input id="new-traits" type="text" placeholder="Ej: El Vacío, Reflejos letales, Voluntad férrea" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Poder Canon (1-100): <span id="val-canon" class="text-goldLight font-semibold">75</span></label>
+            <input id="new-canon" type="range" min="1" max="100" value="75" oninput="document.getElementById('val-canon').textContent = this.value" class="w-full accent-goldAged" />
+          </div>
+          <div>
+            <label class="block text-xs text-steelCold mb-1">Técnica Pura (1-100): <span id="val-pure" class="text-steelCold font-semibold">80</span></label>
+            <input id="new-pure" type="range" min="1" max="100" value="80" oninput="document.getElementById('val-pure').textContent = this.value" class="w-full accent-steelCold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-steelCold mb-1">Resumen táctico</label>
+          <textarea id="new-summary" rows="2" placeholder="Breve descripción de cómo pelea..." class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddCharacterModal()" class="px-4 py-2 rounded-lg bg-obsidian border border-borderSubtle text-sm text-steelCold hover:text-white">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-goldAged hover:bg-goldLight text-obsidian font-semibold text-sm">Guardar Espadachín</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO        -->
+  <!-- ========================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slateDark border border-borderSubtle rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="font-cinzel text-lg font-bold text-goldLight">Confirmar acción</h3>
+      <p id="confirm-message" class="text-sm text-steelCold"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg bg-obsidian border border-borderSubtle text-sm text-steelCold hover:text-white">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg bg-crimsonMuted hover:bg-red-700 text-white font-medium text-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // BASE DE DATOS COMPLETA: LOS 64 ESPADACHINES DEL PANTEÓN DEL ACERO
+    // =========================================================================
+    const BASE_CHARACTERS = [
+      // CONFERENCIA I — Literatura Fantástica y Grimdark (1-16)
+      { id: 1, name: "Fingolfin", work: "El Silmarillion", conference: "I", weapon: "Ringil (espada helada)", style: "Esgrima élfica de guerra noldo", tier: "Mítico", traits: ["Rey Supremo Noldo", "Hizo sangrar a Morgoth", "Resistencia inmortal"], summary: "Majestuoso e incansable; combina milenios de maestría marcial con una potencia capaz de desafiar a un dios oscuro.", canonPower: 98, pureSkill: 94 },
+      { id: 2, name: "Aragorn", work: "El Señor de los Anillos", conference: "I", weapon: "Andúril, Llama del Oeste", style: "Espada bastarda de campo de batalla", tier: "Sobrenatural", traits: ["Sangre de Númenor", "87 años de experiencia", "Liderazgo táctico"], summary: "Guerrero total forjado en décadas de guerra en las Tierras Ásperas; implacable en resistencia, fuerza y lectura táctica.", canonPower: 79, pureSkill: 87 },
+      { id: 3, name: "Túrin Turambar", work: "El Silmarillion", conference: "I", weapon: "Gurthang (Hierro de la Muerte)", style: "Ofensiva arrolladora y feroz", tier: "Sobrenatural", traits: ["Matador de Glaurung", "Hoja meteórica", "Furia trágica"], summary: "El mayor espadachín entre los hombres de la Primera Edad; pelea con una agresividad devastadora potenciada por su espada negra.", canonPower: 86, pureSkill: 91 },
+      { id: 4, name: "Lan Mandragoran", work: "La Rueda del Tiempo", conference: "I", weapon: "Espada de la Garza (Poder Único)", style: "Formas de la Garza y El Vacío", tier: "Cúspide Humana", traits: ["El Vacío mental", "Vínculo de Guardián", "Cero miedo a la muerte"], summary: "Un arma viviente diseñada para el duelo singular; dispuesto a recibir una herida mortal con tal de asegurar la muerte del rival.", canonPower: 80, pureSkill: 98 },
+      { id: 5, name: "Ringil Eskiath", work: "Tierra de Héroes", conference: "I", weapon: "Espina de Cuervo (hoja kiriath)", style: "Combate brutal, frío y pragmático", tier: "Sobrenatural", traits: ["Veterano del Paso de la Horca", "Conexión con el Gris", "Cero piedad"], summary: "Desprecia la esgrima bonita; combina precisión quirúrgica con violencia sucia de veterano y una espada capaz de cortar magia.", canonPower: 84, pureSkill: 92 },
+      { id: 6, name: "Geralt de Rivia", work: "La Saga de Geralt de Rivia", conference: "I", weapon: "Espadas de acero y plata", style: "Esgrima acrobática de la Escuela del Lobo", tier: "Sobrenatural", traits: ["Mutaciones y reflejos", "Señales y pociones", "Cazador de monstruos"], summary: "Velocidad inhumana, piruetas letales y adaptabilidad táctica; domina tanto a monstruos colosales como a duelistas humanos.", canonPower: 85, pureSkill: 88 },
+      { id: 7, name: "Conan el Cimmerio", work: "Conan", conference: "I", weapon: "Espada ancha cimmeria", style: "Brutalidad táctica adaptable", tier: "Cúspide Humana", traits: ["Fuerza descomunal", "Reflejos de pantera", "Instinto bárbaro"], summary: "No sigue manuales: pelea como un depredador alfa, rompiendo guardias académicas con potencia bruta e instinto asesino.", canonPower: 75, pureSkill: 86 },
+      { id: 8, name: "Elric de Melniboné", work: "Crónicas de Elric", conference: "I", weapon: "Tormentosa (espada rúnica)", style: "Esgrima imperial y hechicería", tier: "Mítico", traits: ["Espada devora-almas", "Hechicería melnibonesa", "Vitalidad robada"], summary: "Aunque físicamente frágil sin su arma, unido a Tormentosa se convierte en un avatar de destrucción capaz de abatir dioses.", canonPower: 94, pureSkill: 79 },
+      { id: 9, name: "Anomander Rake", work: "Malaz: El Libro de los Caídos", conference: "I", weapon: "Dragnipur (mandoble encadenado)", style: "Esgrima ancestral Tiste Andii", tier: "Mítico", traits: ["Hijo de la Oscuridad", "Milenios de combate", "Alma de dragón"], summary: "Una de las entidades más temidas de la fantasía; empuña un mandoble imposible con la gracia y velocidad de una pluma.", canonPower: 99, pureSkill: 96 },
+      { id: 10, name: "Dassem Ultor", work: "Malaz: El Libro de los Caídos", conference: "I", weapon: "Venganza / Aflicción", style: "Perfección marcial absoluta", tier: "Mítico", traits: ["Primer Espada del Imperio", "Ascendido", "Velocidad imposible"], summary: "Considerado por muchos el espadachín más puro de Malaz; su técnica trasciende lo mortal hasta igualar a semidioses.", canonPower: 96, pureSkill: 99 },
+      { id: 11, name: "Bremer dan Gorst", work: "La Primera Ley", conference: "I", weapon: "Dos aceros pesados de entrenamiento", style: "Presión arrolladora con acero pesado", tier: "Cúspide Humana", traits: ["Resistencia sobrehumana", "Entrenamiento obsesivo", "Furia contenida"], summary: "Un tanque acorazado que se mueve como un duelista ligero; aplasta defensas a base de ritmo incesante y potencia física.", canonPower: 71, pureSkill: 90 },
+      { id: 12, name: "Jaime Lannister", work: "Canción de Hielo y Fuego", conference: "I", weapon: "Espada larga de acero", style: "Esgrima caballeresca de élite", tier: "Cúspide Humana", traits: ["Prodigio natural", "Instinto en combate", "Guardia Real"], summary: "En su plenitud con ambas manos, un genio instintivo del acero capaz de leer el ritmo de cualquier caballero de Poniente.", canonPower: 68, pureSkill: 89 },
+      { id: 13, name: "Ser Arthur Dayne", work: "Canción de Hielo y Fuego", conference: "I", weapon: "Albor (mandoble meteórico)", style: "Maestría caballeresca impecable", tier: "Cúspide Humana", traits: ["La Espada del Alba", "Hoja de estrella caída", "Defensa impenetrable"], summary: "El referente absoluto de Poniente; su dominio del espacio y su hoja meteórica lo hacían prácticamente invencible en duelo.", canonPower: 74, pureSkill: 93 },
+      { id: 14, name: "Drizzt Do'Urden", work: "Reinos Olvidados", conference: "I", weapon: "Centella y Muerte Helada (cimitarras)", style: "Doble cimitarra acrobática drow", tier: "Sobrenatural", traits: ["Agilidad élfica", "Combate con dos armas", "Sentidos de la Antípoda"], summary: "Un torbellino de acero gemelo; combina agilidad sobrenatural con una lectura defensiva de nivel gran maestro.", canonPower: 83, pureSkill: 94 },
+      { id: 15, name: "Artemis Entreri", work: "Reinos Olvidados", conference: "I", weapon: "Garra de Caronte y daga vampírica", style: "Asesinato técnico con espada y daga", tier: "Cúspide Humana", traits: ["Rival de Drizzt", "Frialdad absoluta", "Precisión letal"], summary: "La cumbre del asesino humano; carece de magia innata pero iguala a Drizzt mediante disciplina férrea y cálculo milimétrico.", canonPower: 77, pureSkill: 94 },
+      { id: 16, name: "Adolin Kholin", work: "El Archivo de las Tormentas", conference: "I", weapon: "Espada Esquirlada (Maya)", style: "Siete posturas de duelo alezi", tier: "Sobrenatural", traits: ["Maestro duelista", "Armadura Esquirlada", "Adaptabilidad táctica"], summary: "El mejor duelista puro de Roshar; domina las posturas clásicas y mantiene la sangre fría incluso en desventaja numérica.", canonPower: 82, pureSkill: 89 },
+
+      // CONFERENCIA II — Clásicos, Novela Histórica y Ciencia Ficción (17-32)
+      { id: 17, name: "Íñigo Montoya", work: "La Princesa Prometida", conference: "II", weapon: "Ropera de seis dedos", style: "Esgrima clásica de salón (ambidiestro)", tier: "Esgrima Clásica", traits: ["Rango de Mago", "Cambio de mano", "Obsesión técnica"], summary: "La perfección académica con la ropera; domina todos los tratados clásicos y descoloca a sus rivales al cambiar de guardia.", canonPower: 64, pureSkill: 95 },
+      { id: 18, name: "Westley / Pirata Roberts", work: "La Princesa Prometida", conference: "II", weapon: "Ropera de abordaje", style: "Esgrima versátil e improvisación", tier: "Esgrima Clásica", traits: ["Derrotó a Íñigo", "Atletismo superior", "Mente brillante"], summary: "Combina técnica de élite con acrobacia, lectura del terreno y una astucia táctica capaz de superar incluso a un Mago.", canonPower: 65, pureSkill: 95 },
+      { id: 19, name: "D'Artagnan", work: "Los Tres Mosqueteros", conference: "II", weapon: "Ropera y daga de mano izquierda", style: "Esgrima gascona agresiva", tier: "Esgrima Clásica", traits: ["Genio intuitivo", "Veterano de duelos y guerra", "Audacia imparable"], summary: "Impetuoso, veloz y creativo bajo presión; brilla tanto en el callejón parisino como en el asedio real.", canonPower: 63, pureSkill: 91 },
+      { id: 20, name: "Athos", work: "Los Tres Mosqueteros", conference: "II", weapon: "Ropera noble", style: "Esgrima clásica fría y contenida", tier: "Esgrima Clásica", traits: ["Sangre fría", "Elegancia letal", "Maestro mentor"], summary: "Menos impulsivo que D'Artagnan pero más sobrio y preciso; rara vez comete un error de distancia o tiempo.", canonPower: 61, pureSkill: 88 },
+      { id: 21, name: "Capitán Blood", work: "El Capitán Blood", conference: "II", weapon: "Sable y ropera corsaria", style: "Esgrima naval calculadora", tier: "Esgrima Clásica", traits: ["Mente fría", "Derrotó a Levasseur", "Control del ritmo"], summary: "Médico convertido en corsario; su mayor arma es la serenidad absoluta con la que castiga la furia de sus adversarios.", canonPower: 58, pureSkill: 83 },
+      { id: 22, name: "Levasseur", work: "El Capitán Blood", conference: "II", weapon: "Espada pirata", style: "Esgrima corsaria feroz", tier: "Esgrima Clásica", traits: ["Agresividad bruta", "Fuerza de abordaje", "Temible en el Caribe"], summary: "Peligroso y contundente en distancias cortas, aunque su temperamento lo vuelve vulnerable ante duelistas más fríos.", canonPower: 55, pureSkill: 76 },
+      { id: 23, name: "Diego Alatriste", work: "Las aventuras del capitán Alatriste", conference: "II", weapon: "Ropera toledana y vizcaína", style: "Destreza sucia de los Tercios", tier: "Esgrima Clásica", traits: ["Veterano de Flandes", "Pelea de callejón", "Instinto de supervivencia"], summary: "No busca honor en el acero: pelea con la frialdad de un espadachín a sueldo curtido en mil emboscadas nocturnas.", canonPower: 61, pureSkill: 89 },
+      { id: 24, name: "Cyrano de Bergerac", work: "Cyrano de Bergerac", conference: "II", weapon: "Ropera francesa", style: "Esgrima poética y vertiginosa", tier: "Esgrima Clásica", traits: ["Versa mientras mata", "100 contra 1", "Velocidad de muñeca"], summary: "Capaz de componer una balada mientras desarma a sus rivales; mezcla bravuconería teatral con una punta letal.", canonPower: 63, pureSkill: 91 },
+      { id: 25, name: "El Zorro / Don Diego de la Vega", work: "La maldición de Capistrano", conference: "II", weapon: "Ropera y látigo", style: "Esgrima acrobática y engaño", tier: "Esgrima Clásica", traits: ["Agilidad escénica", "Maestro del desarme", "Precisión quirúrgica"], summary: "Controla el entorno y el ritmo psicológico del duelo; humilla y desarma a sus rivales con la misma facilidad con la que hiere.", canonPower: 62, pureSkill: 88 },
+      { id: 26, name: "Edmond Dantès", work: "El Conde de Montecristo", conference: "II", weapon: "Ropera y armas de duelo", style: "Esgrima refinada y metódica", tier: "Esgrima Clásica", traits: ["Disciplina absoluta", "Mente estratégica", "Precisión helada"], summary: "Forjado en la venganza y el entrenamiento implacable; calcula cada movimiento antes de desenfundar.", canonPower: 59, pureSkill: 82 },
+      { id: 27, name: "Miyamoto Musashi", work: "Musashi (Eiji Yoshikawa)", conference: "II", weapon: "Katana y wakizashi (o bokken)", style: "Niten Ichi-ryū (dos espadas)", tier: "Cúspide Humana", traits: ["Invicto en 60+ duelos", "Guerra psicológica", "Dominio del vacío"], summary: "El arquetipo del espadachín filosófico; vence al enemigo en la mente y el terreno antes de que choquen las hojas.", canonPower: 72, pureSkill: 97 },
+      { id: 28, name: "Uhtred de Bebbanburg", work: "Sajones, vikingos y normandos", conference: "II", weapon: "Hálito de Serpiente y Aguijón de Avispa", style: "Muro de escudos y duelo nórdico", tier: "Cúspide Humana", traits: ["Veterano de mil batallas", "Furia controlada", "Astucia bélica"], summary: "Guerrero de campo de batalla por excelencia; pragmático, duro y letal en distancias cortas y combates caóticos.", canonPower: 64, pureSkill: 84 },
+      { id: 29, name: "Rey Arturo", work: "Ciclo Artúrico", conference: "II", weapon: "Excalibur y su vaina mágica", style: "Esgrima caballeresca real", tier: "Sobrenatural", traits: ["Hoja mítica", "Vaina protectora", "Destreza legendaria"], summary: "Símbolo de la caballería armada; con Excalibur y su vaina encantada resiste castigos que derribarían a cualquier mortal.", canonPower: 83, pureSkill: 86 },
+      { id: 30, name: "Duncan Idaho", work: "Dune", conference: "II", weapon: "Cuchillo crys y espada corta", style: "Maestro de Espadas de Ginaz", tier: "Cúspide Humana", traits: ["Élite de Ginaz", "Combate con escudo Holtzman", "Reflejos militares"], summary: "Formado en la escuela marcial más exigente del universo conocido; domina el ritmo lento-rápido del combate con escudos.", canonPower: 74, pureSkill: 93 },
+      { id: 31, name: "Paul Atreides", work: "Dune", conference: "II", weapon: "Cuchillo crys", style: "Ginaz + Arte Extraño Bene Gesserit", tier: "Sobrenatural", traits: ["Presciencia", "Control muscular total", "Velocidad Bene Gesserit"], summary: "Combina entrenamiento de élite con una percepción precognitiva que le permite anticipar la trayectoria de cada golpe.", canonPower: 85, pureSkill: 92 },
+      { id: 32, name: "Sigismund", work: "Warhammer 40,000", conference: "II", weapon: "La Espada Negra (arma de energía)", style: "Asalto implacable Astartes", tier: "Mítico", traits: ["Campeón del Emperador", "Biología Marine Espacial", "Servoarmadura"], summary: "El mayor duelista entre los Marines Espaciales; velocidad, fuerza y resistencia transhumanas unidas a un fanatismo frío.", canonPower: 93, pureSkill: 94 },
+
+      // CONFERENCIA III — Cine y Televisión (33-48)
+      { id: 33, name: "Darth Vader", work: "Star Wars", conference: "III", weapon: "Sable de luz carmesí", style: "Forma V (Djem So) y Fuerza", tier: "Mítico", traits: ["Poder de la Fuerza", "Fuerza cibernética", "Presión asfixiante"], summary: "Una fuerza imparable; combina golpes demoledores a una mano con precognición y telequinesis letal.", canonPower: 95, pureSkill: 91 },
+      { id: 34, name: "Obi-Wan Kenobi", work: "Star Wars", conference: "III", weapon: "Sable de luz azul", style: "Forma III (Soresu) defensiva", tier: "Sobrenatural", traits: ["Defensa impenetrable", "Paciencia táctica", "Maestro Jedi"], summary: "El maestro definitivo de la defensa; agota física y mentalmente a rivales más agresivos hasta encontrar la apertura exacta.", canonPower: 89, pureSkill: 94 },
+      { id: 35, name: "Luke Skywalker", work: "Star Wars", conference: "III", weapon: "Sable de luz verde", style: "Forma V evolucionada y Fuerza", tier: "Mítico", traits: ["Gran Maestro Jedi", "Potencial Skywalker", "Equilibrio interior"], summary: "En su cenit combina una conexión abrumadora con la Fuerza y una técnica refinada que superó al propio Vader.", canonPower: 96, pureSkill: 92 },
+      { id: 36, name: "Beatrix Kiddo / La Novia", work: "Kill Bill", conference: "III", weapon: "Katana de Hattori Hanzō", style: "Kenjutsu asesino y kung-fu de Pai Mei", tier: "Cúspide Humana", traits: ["Escuadrón Víbora Letal", "Resistencia extrema", "Acero Hanzō"], summary: "Sobrevivió a los 88 Maníacos; combina una katana impecable con artes marciales letales y una voluntad indestructible.", canonPower: 72, pureSkill: 90 },
+      { id: 37, name: "Máximo Décimo Meridio", work: "Gladiator", conference: "III", weapon: "Gladius romano", style: "Combate legionario y de arena", tier: "Cúspide Humana", traits: ["General romano", "Disciplina táctica", "Letal en distancia corta"], summary: "Sin adornos ni vanidad; lee la arena como un campo de batalla y despacha oponentes con economía romana.", canonPower: 65, pureSkill: 85 },
+      { id: 38, name: "Connor MacLeod", work: "Los Inmortales", conference: "III", weapon: "Katana de Masamune", style: "Esgrima ecléctica de siglos", tier: "Sobrenatural", traits: ["Inmortalidad", "400+ años de experiencia", "Duelo por decapitación"], summary: "Siglos de duelos a muerte acumulados en su memoria muscular; solo cae si le separan la cabeza del cuerpo.", canonPower: 81, pureSkill: 87 },
+      { id: 39, name: "Juan Sánchez Villalobos Ramírez", work: "Los Inmortales", conference: "III", weapon: "Katana forjada por Masamune", style: "Esgrima refinada milenaria", tier: "Sobrenatural", traits: ["Más de 2000 años", "Maestro de Connor", "Elegancia letal"], summary: "Un maestro inmortal con dos milenios de técnica acumulada y una serenidad clásica en el intercambio de acero.", canonPower: 82, pureSkill: 90 },
+      { id: 40, name: "Blade", work: "Blade", conference: "III", weapon: "Katana de titanio y plata", style: "Artes marciales y esgrima sobrehumana", tier: "Sobrenatural", traits: ["El que camina de día", "Fuerza y velocidad vampírica", "Regeneración"], summary: "Cazador híbrido con reflejos muy superiores a los humanos; mezcla golpes marciales con cortes fulminantes.", canonPower: 84, pureSkill: 86 },
+      { id: 41, name: "Deadpool", work: "Deadpool", conference: "III", weapon: "Dos katanas de acero/adamantium", style: "Esgrima caótica e impredecible", tier: "Sobrenatural", traits: ["Factor curativo extremo", "Impredecibilidad total", "Mercenario de élite"], summary: "Imposible de leer porque no teme recibir heridas mortales; compensa cualquier descuido regenerándose al instante.", canonPower: 85, pureSkill: 84 },
+      { id: 42, name: "William Wallace", work: "Braveheart", conference: "III", weapon: "Claymore escocesa", style: "Mandoble de guerra y fuerza bruta", tier: "Cúspide Humana", traits: ["Alcance demoledor", "Ferocidad patriótica", "Líder de batalla"], summary: "Domina el choque frontal con su claymore a dos manos, buscando romper escudos, lanzas y líneas enemigas.", canonPower: 63, pureSkill: 80 },
+      { id: 43, name: "Li Mu Bai", work: "Tigre y Dragón", conference: "III", weapon: "Destino Verde (jian)", style: "Esgrima Wudang y qinggong", tier: "Sobrenatural", traits: ["Fluidez absoluta", "Ligereza sobrenatural", "Maestro espiritual"], summary: "Trasciende el peso del acero; su esgrima Wudang fluye como el agua, neutralizando la fuerza rival sin esfuerzo aparente.", canonPower: 83, pureSkill: 96 },
+      { id: 44, name: "Sin Nombre", work: "Hero", conference: "III", weapon: "Espada jian de precisión", style: "Muerte a Diez Pasos", tier: "Sobrenatural", traits: ["Velocidad relámpago", "Combate mental", "Estocada imparable"], summary: "Especialista en cerrar la distancia en un parpadeo; su técnica 'Muerte a Diez Pasos' sentencia el duelo en un solo cruce.", canonPower: 82, pureSkill: 95 },
+      { id: 45, name: "Zatoichi", work: "Zatoichi", conference: "III", weapon: "Shikomizue (espada bastón)", style: "Iaijutsu inverso a ciegas", tier: "Cúspide Humana", traits: ["Oído prodigioso", "Desenvaine relámpago", "Subestimado por todos"], summary: "Masajista ciego con el desenvaine más rápido del cine samurái; resuelve emboscadas enteras antes de que caiga la primera gota.", canonPower: 71, pureSkill: 95 },
+      { id: 46, name: "Sanjuro", work: "Yojimbo", conference: "III", weapon: "Katana de ronin", style: "Kenjutsu pragmático y directo", tier: "Cúspide Humana", traits: ["Astucia callejera", "Un corte, una muerte", "Templanza fría"], summary: "Ronin cínico y eficacísimo; no desperdicia un solo movimiento y suele ganar la pelea psicológica antes de desenfundar.", canonPower: 67, pureSkill: 91 },
+      { id: 47, name: "Katsumoto", work: "El Último Samurái", conference: "III", weapon: "Katana tradicional", style: "Kenjutsu clásico bushidō", tier: "Cúspide Humana", traits: ["Disciplina samurái", "Mente serena", "Liderazgo"], summary: "Encarnación del bushidō tradicional; equilibrado, noble y letal en el intercambio clásico de katana.", canonPower: 65, pureSkill: 87 },
+      { id: 48, name: "Jack Sparrow", work: "Piratas del Caribe", conference: "III", weapon: "Sable corsario", style: "Improvisación caótica y entorno", tier: "Esgrima Clásica", traits: ["Suerte absurda", "Uso del escenario", "Fintas imprevisibles"], summary: "Parece torpe, pero es un espadachín astuto que usa cuerdas, vigas y el caos del escenario para sobrevivir a rivales superiores.", canonPower: 57, pureSkill: 77 },
+
+      // CONFERENCIA IV — Videojuegos, Manga y Anime (49-64)
+      { id: 49, name: "Sephiroth", work: "Final Fantasy VII", conference: "IV", weapon: "Masamune (nodachi de 2 metros)", style: "Esgrima sobrehumana a una mano", tier: "Mítico", traits: ["Células de Jenova", "Alcance absurdo", "Magia y vuelo"], summary: "Maneja una hoja de más de dos metros con una sola mano a velocidad supersónica; una pesadilla táctica y cósmica.", canonPower: 99, pureSkill: 95 },
+      { id: 50, name: "Cloud Strife", work: "Final Fantasy VII", conference: "IV", weapon: "Espada Mortal (Buster Sword)", style: "Espada colosal y Omnilátigo", tier: "Mítico", traits: ["Mejoras de SOLDADO", "Fuerza sobrehumana", "Derrotó a Sephiroth"], summary: "Blande un bloque de acero gigante como si fuera una espada ligera, encadenando combos aéreos devastadores.", canonPower: 94, pureSkill: 89 },
+      { id: 51, name: "Dante", work: "Devil May Cry", conference: "IV", weapon: "Rebellion / Espada Demoníaca Dante", style: "Swordmaster acrobático demoníaco", tier: "Mítico", traits: ["Sangre de Sparda", "Regeneración instantánea", "Estilo impecable"], summary: "Semidemonio prácticamente invulnerable que trata los combates apocalípticos como un espectáculo de esgrima y reflejos.", canonPower: 99, pureSkill: 92 },
+      { id: 52, name: "Vergil", work: "Devil May Cry", conference: "IV", weapon: "Yamato (katana dimensional)", style: "Iaijutsu demoníaco de precisión", tier: "Mítico", traits: ["Corta el espacio", "Velocidad cegadora", "Disciplina fría"], summary: "El polo opuesto de Dante: pura economía de movimiento, desenvaines que rasgan dimensiones y cero piedad.", canonPower: 99, pureSkill: 97 },
+      { id: 53, name: "Lobo / Sekiro", work: "Sekiro: Shadows Die Twice", conference: "IV", weapon: "Kusabimaru y Espada Mortal", style: "Desvío perfecto (parry) shinobi", tier: "Sobrenatural", traits: ["Inmortalidad de la Sangre", "Parry absoluto", "Prótesis shinobi"], summary: "Maestro definitivo del desvío; capaz de desviar golpes de bestias gigantes y dioses hasta quebrar su postura.", canonPower: 87, pureSkill: 96 },
+      { id: 54, name: "Malenia, Espada de Miquella", work: "Elden Ring", conference: "IV", weapon: "Mano de Malenia (katana larga)", style: "Danza de la Aves Acuáticas", tier: "Mítico", traits: ["Semidiosa invicta", "Podredumbre Escarlata", "Velocidad letal"], summary: "Nunca conoció la derrota; su técnica de múltiples tajos encadenados y su naturaleza semidivina la sitúan en la élite absoluta.", canonPower: 96, pureSkill: 96 },
+      { id: 55, name: "Artorias el Caminante del Abismo", work: "Dark Souls", conference: "IV", weapon: "Espadón de Artorias", style: "Asalto acrobático con mandoble", tier: "Mítico", traits: ["Caballero de Gwyn", "Pelea con un brazo roto", "Furia del Abismo"], summary: "Incluso corrompido y con su brazo dominante destrozado, ejecuta saltos imposibles y mandobles de una precisión aterradora.", canonPower: 91, pureSkill: 91 },
+      { id: 56, name: "Link", work: "The Legend of Zelda", conference: "IV", weapon: "Espada Maestra y Escudo Hyliano", style: "Esgrima versátil de héroe", tier: "Sobrenatural", traits: ["Trifuerza del Valor", "Reflejos de ráfaga", "Arsenal táctico"], summary: "Combatiente increíblemente completo; combina defensa con escudo, contraataques en cámara lenta y una hoja sagrada.", canonPower: 88, pureSkill: 90 },
+      { id: 57, name: "Raiden", work: "Metal Gear", conference: "IV", weapon: "Espada de Alta Frecuencia", style: "Esgrima cibernética supersónica", tier: "Mítico", traits: ["Cuerpo cíborg", "Modo Blade", "Corta blindaje pesado"], summary: "Su hoja vibra a frecuencias capaces de partir tanques y Metal Gears; reacciona en milisegundos con precisión quirúrgica.", canonPower: 93, pureSkill: 89 },
+      { id: 58, name: "Jin Sakai", work: "Ghost of Tsushima", conference: "IV", weapon: "Katana del Clan Sakai", style: "Cuatro posturas samurái + Fantasma", tier: "Cúspide Humana", traits: ["Adaptación instantánea", "Desenvaine mortal", "Tácticas shinobi"], summary: "Domina cuatro posturas para contrarrestar cualquier arma enemiga y no duda en usar engaños cuando el honor no basta.", canonPower: 71, pureSkill: 92 },
+      { id: 59, name: "2B", work: "NieR: Automata", conference: "IV", weapon: "Contrato Virtuoso y Tratado Virtuoso", style: "Combate androide de alta velocidad", tier: "Sobrenatural", traits: ["Cuerpo YoRHa", "Cálculo en tiempo real", "Acrobacia letal"], summary: "Androide de combate diseñada para exterminar máquinas; combina potencia mecánica con una elegancia marcial impecable.", canonPower: 88, pureSkill: 90 },
+      { id: 60, name: "Guts", work: "Berserk", conference: "IV", weapon: "Matadragones (espada colosal)", style: "Furia táctica con acero imposible", tier: "Sobrenatural", traits: ["Armadura Berserker", "Fuerza inhumana", "Resistencia al dolor"], summary: "Mueve un bloque de hierro de 200 kilos más rápido de lo que el ojo puede seguir; sobrevive a lo que mataría a ejércitos.", canonPower: 90, pureSkill: 89 },
+      { id: 61, name: "Griffith", work: "Berserk", conference: "IV", weapon: "Sable curvo elegante", style: "Esgrima de precisión y contraataque", tier: "Mítico", traits: ["Halcón de la Luz", "Velocidad elegante", "Mente maquiavélica"], summary: "Como humano ya era un duelista sublime capaz de desarmar a Guts; tras su ascensión, opera en un plano casi intocable.", canonPower: 95, pureSkill: 92 },
+      { id: 62, name: "Roronoa Zoro", work: "One Piece", conference: "IV", weapon: "Tres katanas (Santoryu)", style: "Estilo de Tres Espadas y Haki", tier: "Mítico", traits: ["Haki del Conquistador", "Tajos a distancia", "Resistencia monstruosa"], summary: "Capaz de cortar montañas y desviar ataques colosales; su voluntad y potencia física lo sitúan en la cima del anime.", canonPower: 97, pureSkill: 93 },
+      { id: 63, name: "Kenshin Himura", work: "Rurouni Kenshin", conference: "IV", weapon: "Sakabatō (filo invertido)", style: "Hiten Mitsurugi-ryū", tier: "Sobrenatural", traits: ["Velocidad divina", "Battōjutsu letal", "Lectura de emociones"], summary: "El legendario Battōsai; su estilo se basa en una velocidad sobrehumana capaz de anticipar y neutralizar cualquier guardia.", canonPower: 83, pureSkill: 96 },
+      { id: 64, name: "Samurai Jack", work: "Samurai Jack", conference: "IV", weapon: "Katana mágica forjada por dioses", style: "Síntesis de artes marciales del mundo", tier: "Sobrenatural", traits: ["Entrenamiento global", "Reflejos de luz", "Hoja indestructible"], summary: "Entrenado por los mejores guerreros de todas las culturas; capaz de derrotar a ejércitos de robots y demonios sin perder la calma.", canonPower: 89, pureSkill: 96 }
+    ];
+
+    const CONFERENCE_NAMES = {
+      I: "Conferencia I — Literatura Fantástica y Grimdark",
+      II: "Conferencia II — Clásicos, Histórica y Ciencia Ficción",
+      III: "Conferencia III — Cine y Televisión",
+      IV: "Conferencia IV — Videojuegos, Manga y Anime",
+      Custom: "Espadachines Personalizados"
+    };
+
+    const TIER_STYLES = {
+      "Mítico": "bg-goldAged/20 text-goldLight border-goldAged/40",
+      "Sobrenatural": "bg-purple-500/15 text-purple-300 border-purple-400/30",
+      "Cúspide Humana": "bg-steelCold/15 text-steelCold border-steelCold/30",
+      "Esgrima Clásica": "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+    };
+
+    const STORAGE_KEY = "panteon_acero_state_v1";
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      characters: [...BASE_CHARACTERS],
+      ui: {
+        activeTab: "bracket", // bracket | quick | catalog
+        version: "canon",     // canon | group
+        canonMode: "full",    // full | pure
+        roundFilter: "all"    // all | number
+      },
+      tournament: {
+        size: 64,
+        r1Slots: Array(64).fill(null),
+        canonResults: {}, // key: `r{round}_m{match}` -> { winnerId, margin, mode, chronicle, p1Id, p2Id }
+        groupResults: {}  // key: `r{round}_m{match}` -> { winnerId, votes1, votes2, note, p1Id, p2Id }
+      },
+      quick: {
+        p1Id: 5, // Ringil Eskiath por defecto
+        p2Id: 4, // Lan Mandragoran por defecto
+        history: []
+      }
+    };
+
+    // Contextos temporales para modales
+    let pickerContext = null; // { type: 'slot', index } | { type: 'quick', side: 1|2 }
+    let arenaContext = null;  // { type: 'tournament', round, match, p1Id, p2Id } | { type: 'quick', p1Id, p2Id }
+    let arenaTempVotes = { v1: 0, v2: 0, note: "" };
+    let confirmCallback = null;
+
+    // =========================================================================
+    // INICIALIZACIÓN Y PERSISTENCIA
+    // =========================================================================
+    function init() {
+      loadState();
+      // Si el cuadro está completamente vacío en la primera carga, cargar los 64 por conferencias para impacto inmediato
+      const hasAnySlot = state.tournament.r1Slots.some(id => id !== null);
+      if (!hasAnySlot && !localStorage.getItem(STORAGE_KEY)) {
+        state.tournament.size = 64;
+        state.tournament.r1Slots = BASE_CHARACTERS.map(c => c.id);
+        saveState();
+      }
+      renderAll();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Error guardando en localStorage:", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.tournament && parsed.characters) {
+          state = parsed;
+        }
+      } catch (e) {
+        console.error("Error cargando estado:", e);
+      }
+    }
+
+    function getChar(id) {
+      if (id === null || id === undefined) return null;
+      return state.characters.find(c => c.id === id) || null;
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y CONTROLES GLOBALES
+    // =========================================================================
+    function setTab(tab) {
+      state.ui.activeTab = tab;
+      saveState();
+      renderAll();
+    }
+
+    function setVersion(version) {
+      state.ui.version = version;
+      saveState();
+      renderAll();
+      if (arenaContext && !document.getElementById("arena-modal").classList.contains("hidden")) {
+        renderArenaModal();
+      }
+    }
+
+    function setCanonMode(mode) {
+      state.ui.canonMode = mode;
+      saveState();
+      renderAll();
+      if (arenaContext && !document.getElementById("arena-modal").classList.contains("hidden")) {
+        renderArenaModal();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderTabs();
+      document.getElementById("catalog-count-badge").textContent = state.characters.length;
+
+      document.getElementById("view-bracket").classList.toggle("hidden", state.ui.activeTab !== "bracket");
+      document.getElementById("view-quick").classList.toggle("hidden", state.ui.activeTab !== "quick");
+      document.getElementById("view-catalog").classList.toggle("hidden", state.ui.activeTab !== "catalog");
+
+      if (state.ui.activeTab === "bracket") renderBracket();
+      if (state.ui.activeTab === "quick") renderQuickView();
+      if (state.ui.activeTab === "catalog") renderCatalog();
+    }
+
+    function renderHeaderControls() {
+      const isCanon = state.ui.version === "canon";
+      const btnCanon = document.getElementById("btn-version-canon");
+      const btnGroup = document.getElementById("btn-version-group");
+      const subWrap = document.getElementById("canon-submode-wrap");
+
+      btnCanon.className = `px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
+        isCanon ? "bg-goldAged/20 text-goldLight border border-goldAged/40" : "text-steelCold hover:text-white border border-transparent"
+      }`;
+      btnGroup.className = `px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
+        !isCanon ? "bg-steelCold/20 text-white border border-steelCold/40" : "text-steelCold hover:text-white border border-transparent"
+      }`;
+
+      subWrap.classList.toggle("hidden", !isCanon);
+
+      const isFull = state.ui.canonMode === "full";
+      document.getElementById("btn-canon-full").className = `px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+        isFull ? "bg-slateCard text-goldLight border border-goldAged/30" : "text-steelCold hover:text-white"
+      }`;
+      document.getElementById("btn-canon-pure").className = `px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+        !isFull ? "bg-slateCard text-goldLight border border-goldAged/30" : "text-steelCold hover:text-white"
+      }`;
+
+      const simBtn = document.getElementById("btn-simulate-round");
+      if (simBtn) simBtn.classList.toggle("hidden", !isCanon);
+    }
+
+    function renderTabs() {
+      ["bracket", "quick", "catalog"].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const active = state.ui.activeTab === t;
+        el.className = `px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+          active
+            ? "bg-goldAged/15 text-goldLight border border-goldAged/40"
+            : "text-steelCold hover:text-white hover:bg-slateCard border border-transparent"
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // LÓGICA DEL CUADRO DE TORNEO
+    // =========================================================================
+    function getTotalRounds(size) {
+      return Math.log2(size);
+    }
+
+    function getRoundName(round, totalRounds) {
+      const remaining = Math.pow(2, totalRounds - round + 1);
+      if (remaining === 2) return "Gran Final";
+      if (remaining === 4) return "Semifinales";
+      if (remaining === 8) return "Cuartos de Final";
+      if (remaining === 16) return "Octavos de Final";
+      if (remaining === 32) return "Dieciseisavos";
+      if (remaining === 64) return "Ronda de 64";
+      return `Ronda ${round}`;
+    }
+
+    function getMatchKey(round, matchIdx) {
+      return `r${round}_m${matchIdx}`;
+    }
+
+    function getResultsMap(version = state.ui.version) {
+      return version === "canon" ? state.tournament.canonResults : state.tournament.groupResults;
+    }
+
+    // Obtiene los dos combatientes de un cruce en una ronda y versión concreta
+    function getMatchParticipants(round, matchIdx, version = state.ui.version) {
+      if (round === 1) {
+        return [
+          state.tournament.r1Slots[matchIdx * 2] ?? null,
+          state.tournament.r1Slots[matchIdx * 2 + 1] ?? null
+        ];
+      }
+      const resMap = getResultsMap(version);
+      const prev1 = resMap[getMatchKey(round - 1, matchIdx * 2)];
+      const prev2 = resMap[getMatchKey(round - 1, matchIdx * 2 + 1)];
+      return [prev1 ? prev1.winnerId : null, prev2 ? prev2.winnerId : null];
+    }
+
+    // Limpia resultados aguas abajo si cambia un ganador o una casilla de Ronda 1
+    function clearDownstream(round, matchIdx, version) {
+      const totalRounds = getTotalRounds(state.tournament.size);
+      const resMap = getResultsMap(version);
+      let r = round + 1;
+      let m = Math.floor(matchIdx / 2);
+      while (r <= totalRounds) {
+        delete resMap[getMatchKey(r, m)];
+        r++;
+        m = Math.floor(m / 2);
+      }
+    }
+
+    function changeTournamentSize(newSize) {
+      state.tournament.size = newSize;
+      const oldSlots = state.tournament.r1Slots;
+      const newSlots = Array(newSize).fill(null);
+      for (let i = 0; i < Math.min(oldSlots.length, newSize); i++) {
+        newSlots[i] = oldSlots[i];
+      }
+      state.tournament.r1Slots = newSlots;
+      state.tournament.canonResults = {};
+      state.tournament.groupResults = {};
+      state.ui.roundFilter = "all";
+      saveState();
+      renderBracket();
+      showToast(`Cuadro ajustado a ${newSize} espadachines.`);
+    }
+
+    function fillRandomSlots() {
+      const used = new Set(state.tournament.r1Slots.filter(id => id !== null));
+      const available = state.characters.map(c => c.id).filter(id => !used.has(id));
+      // Mezcla Fisher-Yates
+      for (let i = available.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [available[i], available[j]] = [available[j], available[i]];
+      }
+      let ptr = 0;
+      for (let i = 0; i < state.tournament.size; i++) {
+        if (state.tournament.r1Slots[i] === null && ptr < available.length) {
+          state.tournament.r1Slots[i] = available[ptr++];
+        }
+      }
+      saveState();
+      renderBracket();
+      showToast("Huecos vacíos rellenados aleatoriamente.");
+    }
+
+    function loadAll64ByConferences() {
+      state.tournament.size = 64;
+      state.tournament.r1Slots = BASE_CHARACTERS.slice(0, 64).map(c => c.id);
+      state.tournament.canonResults = {};
+      state.tournament.groupResults = {};
+      state.ui.roundFilter = "all";
+      saveState();
+      renderBracket();
+      showToast("Los 64 espadachines han sido cargados por Conferencias.");
+    }
+
+    function requestClearBracket() {
+      openConfirmModal(
+        "Vaciar cuadro del torneo",
+        "Se eliminarán todos los emparejamientos y resultados tanto de la Versión Canon como de la Votación del Grupo. ¿Continuar?",
+        () => {
+          state.tournament.r1Slots = Array(state.tournament.size).fill(null);
+          state.tournament.canonResults = {};
+          state.tournament.groupResults = {};
+          saveState();
+          renderBracket();
+          showToast("Cuadro vaciado.");
+        }
+      );
+    }
+
+    function simulateCurrentRound() {
+      if (state.ui.version !== "canon") return;
+      const totalRounds = getTotalRounds(state.tournament.size);
+      const resMap = state.tournament.canonResults;
+      let targetRound = null;
+
+      // Buscar la primera ronda que tenga cruces listos sin resolver
+      for (let r = 1; r <= totalRounds; r++) {
+        const matchesInRound = state.tournament.size / Math.pow(2, r);
+        for (let m = 0; m < matchesInRound; m++) {
+          const [p1, p2] = getMatchParticipants(r, m, "canon");
+          if (p1 && p2 && !resMap[getMatchKey(r, m)]) {
+            targetRound = r;
+            break;
+          }
+        }
+        if (targetRound) break;
+      }
+
+      if (!targetRound) {
+        showToast("No hay cruces pendientes listos para simular en esta ronda.");
+        return;
+      }
+
+      const matchesInRound = state.tournament.size / Math.pow(2, targetRound);
+      let count = 0;
+      for (let m = 0; m < matchesInRound; m++) {
+        const key = getMatchKey(targetRound, m);
+        const [p1, p2] = getMatchParticipants(targetRound, m, "canon");
+        if (p1 && p2 && !resMap[key]) {
+          const outcome = computeCanonDuel(getChar(p1), getChar(p2), state.ui.canonMode);
+          resMap[key] = {
+            winnerId: outcome.winner.id,
+            margin: outcome.margin,
+            mode: state.ui.canonMode,
+            chronicle: outcome.chronicle,
+            p1Id: p1,
+            p2Id: p2
+          };
+          count++;
+        }
+      }
+
+      saveState();
+      renderBracket();
+      showToast(`${count} duelos resueltos en ${getRoundName(targetRound, totalRounds)} (${state.ui.canonMode === "full" ? "Pleno Poder" : "Igualdad Física"}).`);
+    }
+
+    function renderBracket() {
+      document.getElementById("tournament-size").value = state.tournament.size;
+      const totalRounds = getTotalRounds(state.tournament.size);
+      const version = state.ui.version;
+      const resMap = getResultsMap(version);
+
+      // Renderizar pills de filtro rápido de ronda
+      const pillsWrap = document.getElementById("round-selector-pills");
+      let pillsHtml = `<button onclick="setRoundFilter('all')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.ui.roundFilter === 'all' ? 'bg-slateCard text-goldLight border border-goldAged/40' : 'text-steelCold hover:text-white'}">Todas</button>`;
+      for (let r = 1; r <= totalRounds; r++) {
+        const active = state.ui.roundFilter === r;
+        pillsHtml += `<button onclick="setRoundFilter(${r})" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-slateCard text-goldLight border border-goldAged/40' : 'text-steelCold hover:text-white'}">${getRoundName(r, totalRounds)}</button>`;
+      }
+      pillsWrap.innerHTML = pillsHtml;
+
+      // Renderizar Banner de Campeones
+      renderChampionBanner(totalRounds);
+
+      // Renderizar columnas de rondas
+      const container = document.getElementById("bracket-container");
+      let html = "";
+
+      for (let r = 1; r <= totalRounds; r++) {
+        if (state.ui.roundFilter !== "all" && state.ui.roundFilter !== r) continue;
+
+        const matchesInRound = state.tournament.size / Math.pow(2, r);
+        let resolvedCount = 0;
+        let matchesHtml = "";
+
+        for (let m = 0; m < matchesInRound; m++) {
+          const key = getMatchKey(r, m);
+          const [p1Id, p2Id] = getMatchParticipants(r, m, version);
+          const c1 = getChar(p1Id);
+          const c2 = getChar(p2Id);
+          const result = resMap[key];
+          if (result) resolvedCount++;
+
+          // Comprobar coincidencia o discrepancia con la otra versión
+          const canonRes = state.tournament.canonResults[key];
+          const groupRes = state.tournament.groupResults[key];
+          let syncBadge = "";
+          if (canonRes && groupRes && canonRes.p1Id === groupRes.p1Id && canonRes.p2Id === groupRes.p2Id) {
+            const matches = canonRes.winnerId === groupRes.winnerId;
+            syncBadge = matches
+              ? `<span title="Coincide con el Canon" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>`
+              : `<span title="Discrepancia entre Canon y Grupo" class="w-2 h-2 rounded-full bg-crimsonMuted shrink-0"></span>`;
+          }
+
+          const isReady = Boolean(c1 && c2);
+          const statusLabel = result ? "Resuelto" : (isReady ? "Listo" : "Pendiente");
+          const statusClass = result
+            ? "text-goldLight bg-goldAged/15 border-goldAged/30"
+            : (isReady ? "text-emerald-300 bg-emerald-500/10 border-emerald-500/30" : "text-steelCold/70 bg-obsidian border-borderSubtle");
+
+          const p1Won = result && result.winnerId === p1Id;
+          const p2Won = result && result.winnerId === p2Id;
+          const p1Lost = result && result.winnerId !== p1Id;
+          const p2Lost = result && result.winnerId !== p2Id;
+
+          const slot1Click = r === 1 ? `onclick="openPickerForSlot(${m * 2})"` : "";
+          const slot2Click = r === 1 ? `onclick="openPickerForSlot(${m * 2 + 1})"` : "";
+
+          matchesHtml += `
+            <div class="rounded-xl bg-slateDark border ${result ? 'border-goldAged/35' : (isReady ? 'border-borderSubtle hover:border-steelCold/60' : 'border-borderSubtle/60')} overflow-hidden transition-all shadow-sm">
+              <div class="px-3 py-1.5 bg-obsidian/70 border-b border-borderSubtle/60 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-steelCold">Cruce #${m + 1}</span>
+                <div class="flex items-center gap-1.5">
+                  ${syncBadge}
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${statusClass}">${statusLabel}</span>
+                </div>
+              </div>
+
+              <!-- Luchador 1 -->
+              <div ${slot1Click} class="px-3 py-2 flex items-center justify-between gap-2 border-b border-borderSubtle/40 ${r === 1 ? 'cursor-pointer hover:bg-slateCard' : ''} ${p1Won ? 'bg-goldAged/10' : ''} ${p1Lost ? 'opacity-45' : ''}">
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-medium truncate ${p1Won ? 'text-goldLight font-semibold' : (c1 ? 'text-gray-100' : 'text-steelCold/50 italic')}">
+                    ${c1 ? escapeHtml(c1.name) : (r === 1 ? '+ Asignar espadachín' : 'Por definir')}
+                  </p>
+                  ${c1 ? `<p class="text-[10px] text-steelCold truncate">${escapeHtml(c1.work)}</p>` : ''}
+                </div>
+                ${p1Won ? '<span class="text-goldAged text-xs font-bold shrink-0">✓</span>' : ''}
+              </div>
+
+              <!-- Luchador 2 -->
+              <div ${slot2Click} class="px-3 py-2 flex items-center justify-between gap-2 ${r === 1 ? 'cursor-pointer hover:bg-slateCard' : ''} ${p2Won ? 'bg-goldAged/10' : ''} ${p2Lost ? 'opacity-45' : ''}">
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-medium truncate ${p2Won ? 'text-goldLight font-semibold' : (c2 ? 'text-gray-100' : 'text-steelCold/50 italic')}">
+                    ${c2 ? escapeHtml(c2.name) : (r === 1 ? '+ Asignar espadachín' : 'Por definir')}
+                  </p>
+                  ${c2 ? `<p class="text-[10px] text-steelCold truncate">${escapeHtml(c2.work)}</p>` : ''}
+                </div>
+                ${p2Won ? '<span class="text-goldAged text-xs font-bold shrink-0">✓</span>' : ''}
+              </div>
+
+              <!-- Botón de Arena -->
+              ${isReady ? `
+                <button onclick="openTournamentArena(${r}, ${m})" class="w-full py-1.5 text-xs font-medium text-center border-t border-borderSubtle/60 transition-colors ${
+                  result
+                    ? 'bg-slateCard/60 hover:bg-goldAged/20 text-steelCold hover:text-goldLight'
+                    : 'bg-goldAged/15 hover:bg-goldAged/30 text-goldLight'
+                }">
+                  ${result ? 'Ver / Editar Duelo' : 'Abrir Arena de Duelo'}
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="bracket-column shrink-0 space-y-3">
+            <div class="sticky top-0 z-10 rounded-lg bg-slateCard border border-borderSubtle px-3 py-2 flex items-center justify-between">
+              <h3 class="font-cinzel text-xs sm:text-sm font-bold text-goldLight tracking-wide">${getRoundName(r, totalRounds)}</h3>
+              <span class="text-[11px] text-steelCold">${resolvedCount}/${matchesInRound}</span>
+            </div>
+            <div class="space-y-3">
+              ${matchesHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function setRoundFilter(val) {
+      state.ui.roundFilter = val;
+      renderBracket();
+    }
+
+    function renderChampionBanner(totalRounds) {
+      const finalKey = getMatchKey(totalRounds, 0);
+      const canonChamp = state.tournament.canonResults[finalKey] ? getChar(state.tournament.canonResults[finalKey].winnerId) : null;
+      const groupChamp = state.tournament.groupResults[finalKey] ? getChar(state.tournament.groupResults[finalKey].winnerId) : null;
+      const banner = document.getElementById("champion-banner");
+      const cards = document.getElementById("champion-cards");
+
+      if (!canonChamp && !groupChamp) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      banner.classList.remove("hidden");
+      cards.innerHTML = `
+        <div class="px-4 py-2.5 rounded-lg bg-obsidian border border-goldAged/40">
+          <p class="text-[10px] uppercase tracking-wider text-goldAged font-semibold">Campeón Canon</p>
+          <p class="font-cinzel text-base font-bold text-white">${canonChamp ? escapeHtml(canonChamp.name) : 'Aún por coronar'}</p>
+          ${canonChamp ? `<p class="text-xs text-steelCold">${escapeHtml(canonChamp.work)}</p>` : ''}
+        </div>
+        <div class="px-4 py-2.5 rounded-lg bg-obsidian border border-steelCold/40">
+          <p class="text-[10px] uppercase tracking-wider text-steelCold font-semibold">Campeón del Grupo</p>
+          <p class="font-cinzel text-base font-bold text-white">${groupChamp ? escapeHtml(groupChamp.name) : 'Aún por coronar'}</p>
+          ${groupChamp ? `<p class="text-xs text-steelCold">${escapeHtml(groupChamp.work)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MOTOR DE DUELO CANON Y CRÓNICA NARRATIVA
+    // =========================================================================
+    function computeCanonDuel(c1, c2, mode) {
+      const s1 = mode === "full" ? c1.canonPower : c1.pureSkill;
+      const s2 = mode === "full" ? c2.canonPower : c2.pureSkill;
+
+      let winner = c1;
+      let loser = c2;
+      let diff = s1 - s2;
+
+      if (s2 > s1) {
+        winner = c2;
+        loser = c1;
+        diff = s2 - s1;
+      } else if (s1 === s2) {
+        // Desempate determinista por la otra métrica y luego por ID
+        const tie1 = mode === "full" ? c1.pureSkill : c1.canonPower;
+        const tie2 = mode === "full" ? c2.pureSkill : c2.canonPower;
+        if (tie2 > tie1 || (tie1 === tie2 && c2.id < c1.id)) {
+          winner = c2;
+          loser = c1;
+        }
+        diff = 0;
+      }
+
+      let margin = "Al límite";
+      if (diff >= 18) margin = "Aplastante";
+      else if (diff >= 9) margin = "Claro";
+      else if (diff >= 3) margin = "Reñido";
+
+      const chronicle = generateChronicle(winner, loser, margin, mode);
+      return { winner, loser, margin, diff, chronicle };
+    }
+
+    function generateChronicle(w, l, margin, mode) {
+      const modeText = mode === "full"
+        ? `a pleno poder, con ${w.weapon} frente a ${l.weapon}`
+        : `en estricta igualdad física, con acero mundano y sin ventajas sobrenaturales`;
+
+      const wTrait = w.traits[0] || w.style;
+      const lTrait = l.traits[0] || l.style;
+
+      let p1 = `El choque entre ${w.name} (${w.work}) y ${l.name} (${l.work}) se plantea ${modeText}. Desde el primer compás, ${l.name} intenta imponer su ${l.style.toLowerCase()}, apoyándose en su mayor baza: ${lTrait.toLowerCase()}.`;
+
+      let p2 = "";
+      if (margin === "Aplastante") {
+        p2 = `Sin embargo, la brecha es insalvable desde el primer intercambio. ${w.name}, respaldado por su ${w.style.toLowerCase()} y el factor decisivo de ${wTrait.toLowerCase()}, desarma por completo el ritmo rival. Cada intento de ${l.name} por cerrar distancia o recomponer su guardia es neutralizado con una superioridad abrumadora.`;
+      } else if (margin === "Claro") {
+        p2 = `Durante los primeros compases ${l.name} logra sostener el intercambio con dignidad, pero ${w.name} lee rápidamente sus patrones. Haciendo valer su ${w.style.toLowerCase()} y el peso de ${wTrait.toLowerCase()}, toma el control del centro de la arena y obliga a su oponente a retroceder hasta quebrar su defensa.`;
+      } else if (margin === "Reñido") {
+        p2 = `El duelo se convierte en una batalla táctica de altísimo nivel. Ambos intercambian paradas y contraataques al milímetro, con ${l.name} rozando la victoria gracias a su ${l.style.toLowerCase()}. La balanza se inclina finalmente cuando ${w.name} logra imponer ${wTrait.toLowerCase()} en el intercambio decisivo.`;
+      } else {
+        p2 = `Es un enfrentamiento al filo de la navaja donde cualquiera podría haber caído. Ninguno cede un centímetro y el acero chispea durante minutos interminables. Solo una fracción de segundo —donde la disciplina de ${w.name} y su ${w.style.toLowerCase()} superan por la mínima a ${l.name}— decide el combate.`;
+      }
+
+      const p3 = `Veredicto del Canon (${margin}): ${w.name} se alza vencedor tras superar a ${l.name} en un duelo definido por ${mode === "full" ? "la diferencia de escala, equipo y poder real" : "la pureza técnica, el control del tiempo y la lectura marcial"}.`;
+
+      return [p1, p2, p3];
+    }
+
+    // =========================================================================
+    // MODAL: ARENA DE DUELO
+    // =========================================================================
+    function openTournamentArena(round, matchIdx) {
+      const [p1Id, p2Id] = getMatchParticipants(round, matchIdx, state.ui.version);
+      if (!p1Id || !p2Id) return;
+      arenaContext = { type: "tournament", round, matchIdx, p1Id, p2Id };
+
+      const key = getMatchKey(round, matchIdx);
+      const existingGroup = state.tournament.groupResults[key];
+      arenaTempVotes = existingGroup
+        ? { v1: existingGroup.votes1 || 0, v2: existingGroup.votes2 || 0, note: existingGroup.note || "" }
+        : { v1: 0, v2: 0, note: "" };
+
+      document.getElementById("arena-modal").classList.remove("hidden");
+      renderArenaModal();
+    }
+
+    function launchQuickDuelArena() {
+      if (!state.quick.p1Id || !state.quick.p2Id) {
+        showToast("Selecciona dos espadachines primero.");
+        return;
+      }
+      if (state.quick.p1Id === state.quick.p2Id) {
+        showToast("Elige dos espadachines distintos.");
+        return;
+      }
+      arenaContext = { type: "quick", p1Id: state.quick.p1Id, p2Id: state.quick.p2Id, quickCanonResult: null };
+      arenaTempVotes = { v1: 0, v2: 0, note: "" };
+      document.getElementById("arena-modal").classList.remove("hidden");
+      renderArenaModal();
+    }
+
+    function closeArenaModal() {
+      document.getElementById("arena-modal").classList.add("hidden");
+      arenaContext = null;
+    }
+
+    function renderArenaModal() {
+      if (!arenaContext) return;
+      const c1 = getChar(arenaContext.p1Id);
+      const c2 = getChar(arenaContext.p2Id);
+      const isCanon = state.ui.version === "canon";
+
+      const subtitle = arenaContext.type === "tournament"
+        ? `${getRoundName(arenaContext.round, getTotalRounds(state.tournament.size))} · Cruce #${arenaContext.matchIdx + 1} · ${isCanon ? 'Versión Canon' : 'Votación del Grupo'}`
+        : `Duelo Rápido Libre · ${isCanon ? 'Versión Canon' : 'Votación del Grupo'}`;
+
+      document.getElementById("arena-subtitle").textContent = subtitle;
+      document.getElementById("arena-title").textContent = `${c1.name} vs ${c2.name}`;
+
+      // Badge de coincidencia con Canon
+      const syncBadge = document.getElementById("arena-sync-badge");
+      if (arenaContext.type === "tournament") {
+        const key = getMatchKey(arenaContext.round, arenaContext.matchIdx);
+        const cRes = state.tournament.canonResults[key];
+        const gRes = state.tournament.groupResults[key];
+        if (cRes && gRes && cRes.p1Id === gRes.p1Id && cRes.p2Id === gRes.p2Id) {
+          syncBadge.classList.remove("hidden");
+          if (cRes.winnerId === gRes.winnerId) {
+            syncBadge.className = "px-2.5 py-1 rounded-full text-xs font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
+            syncBadge.textContent = "Coincide con el Canon";
+          } else {
+            syncBadge.className = "px-2.5 py-1 rounded-full text-xs font-medium border bg-crimsonMuted/20 text-red-300 border-crimsonMuted/40";
+            syncBadge.textContent = "Discrepancia con el Canon";
+          }
+        } else {
+          syncBadge.classList.add("hidden");
+        }
+      } else {
+        syncBadge.classList.add("hidden");
+      }
+
+      // Tarjetas frente a frente
+      const cardsHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${renderFighterArenaCard(c1, "A")}
+          ${renderFighterArenaCard(c2, "B")}
+        </div>
+      `;
+
+      // Panel de resolución según versión
+      let resolutionHtml = "";
+      if (isCanon) {
+        let existing = null;
+        if (arenaContext.type === "tournament") {
+          existing = state.tournament.canonResults[getMatchKey(arenaContext.round, arenaContext.matchIdx)];
+        } else {
+          existing = arenaContext.quickCanonResult;
+        }
+
+        const modeLabel = state.ui.canonMode === "full" ? "Pleno Poder (Magia y Equipo)" : "Igualdad Física (Solo Técnica)";
+        resolutionHtml = `
+          <div class="rounded-xl bg-obsidian border border-goldAged/30 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 class="font-cinzel text-base font-bold text-goldLight">Resolución según el Canon</h4>
+                <p class="text-xs text-steelCold">Modo activo: <strong class="text-white">${modeLabel}</strong></p>
+              </div>
+              <button onclick="resolveArenaCanon()" class="px-5 py-2.5 rounded-lg bg-goldAged hover:bg-goldLight text-obsidian font-semibold text-sm transition-colors">
+                ${existing ? 'Recalcular según Modo Actual' : 'Resolver Duelo según Canon'}
+              </button>
+            </div>
+
+            ${existing ? `
+              <div class="pt-4 border-t border-borderSubtle space-y-3 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs uppercase tracking-wider text-steelCold">Vencedor:</span>
+                    <span class="font-cinzel text-lg font-bold text-goldLight">${escapeHtml(getChar(existing.winnerId).name)}</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-goldAged/15 text-goldLight border border-goldAged/40">
+                    Margen: ${existing.margin}
+                  </span>
+                </div>
+                <div class="space-y-2 text-sm text-gray-300 leading-relaxed bg-slateDark/70 p-4 rounded-lg border border-borderSubtle/60">
+                  ${existing.chronicle.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
+                </div>
+              </div>
+            ` : `
+              <p class="text-xs text-steelCold italic">Pulsa el botón superior para calcular el resultado oficial y generar la crónica táctica del combate.</p>
+            `}
+          </div>
+        `;
+      } else {
+        // VERSIÓN VOTACIÓN DEL GRUPO
+        const totalVotes = arenaTempVotes.v1 + arenaTempVotes.v2;
+        const pct1 = totalVotes === 0 ? 50 : Math.round((arenaTempVotes.v1 / totalVotes) * 100);
+        const pct2 = 100 - pct1;
+
+        let existingGroup = null;
+        if (arenaContext.type === "tournament") {
+          existingGroup = state.tournament.groupResults[getMatchKey(arenaContext.round, arenaContext.matchIdx)];
+        }
+
+        resolutionHtml = `
+          <div class="rounded-xl bg-obsidian border border-steelCold/30 p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-cinzel text-base font-bold text-white">Votación del Grupo</h4>
+                <p class="text-xs text-steelCold">Contabiliza los votos del debate o declara directamente al vencedor.</p>
+              </div>
+              ${existingGroup ? `<span class="text-xs px-2.5 py-1 rounded-md bg-goldAged/15 text-goldLight border border-goldAged/30">Ganador actual: <strong>${escapeHtml(getChar(existingGroup.winnerId).name)}</strong></span>` : ''}
+            </div>
+
+            <!-- Contadores de Votos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slateDark border border-borderSubtle flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate">${escapeHtml(c1.name)}</p>
+                  <p class="text-xs text-goldLight font-medium">${arenaTempVotes.v1} votos (${pct1}%)</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="adjustVote(1, -1)" class="w-9 h-9 rounded-lg bg-obsidian hover:bg-borderSubtle border border-borderSubtle text-white font-bold">−</button>
+                  <button onclick="adjustVote(1, 1)" class="w-9 h-9 rounded-lg bg-goldAged/20 hover:bg-goldAged/35 border border-goldAged/40 text-goldLight font-bold">+</button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slateDark border border-borderSubtle flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate">${escapeHtml(c2.name)}</p>
+                  <p class="text-xs text-steelCold font-medium">${arenaTempVotes.v2} votos (${pct2}%)</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="adjustVote(2, -1)" class="w-9 h-9 rounded-lg bg-obsidian hover:bg-borderSubtle border border-borderSubtle text-white font-bold">−</button>
+                  <button onclick="adjustVote(2, 1)" class="w-9 h-9 rounded-lg bg-steelCold/20 hover:bg-steelCold/35 border border-steelCold/40 text-white font-bold">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra Tug-of-War -->
+            <div class="space-y-1.5">
+              <div class="h-3 w-full rounded-full bg-slateDark overflow-hidden flex border border-borderSubtle">
+                <div style="width: ${pct1}%" class="bg-goldAged transition-all duration-300"></div>
+                <div style="width: ${pct2}%" class="bg-steelCold transition-all duration-300"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-steelCold">
+                <span>${escapeHtml(c1.name)}: ${pct1}%</span>
+                <span>Total: ${totalVotes} votos</span>
+                <span>${escapeHtml(c2.name)}: ${pct2}%</span>
+              </div>
+            </div>
+
+            <!-- Nota del debate -->
+            <div>
+              <label class="block text-xs text-steelCold mb-1">Nota del veredicto del grupo (opcional)</label>
+              <input id="arena-group-note" type="text" value="${escapeHtml(arenaTempVotes.note)}" oninput="arenaTempVotes.note = this.value" placeholder="Ej: El grupo decidió que la técnica pura de Lan supera la fuerza bruta..." class="w-full bg-slateDark border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAged" />
+            </div>
+
+            <!-- Botones de Declarar Ganador -->
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button onclick="declareGroupWinner(${c1.id})" class="px-4 py-2 rounded-lg bg-goldAged/20 hover:bg-goldAged/35 border border-goldAged/40 text-goldLight text-sm font-medium transition-colors">
+                Declarar ganador a ${escapeHtml(c1.name)}
+              </button>
+              <button onclick="declareGroupWinner(${c2.id})" class="px-4 py-2 rounded-lg bg-steelCold/20 hover:bg-steelCold/35 border border-steelCold/40 text-white text-sm font-medium transition-colors">
+                Declarar ganador a ${escapeHtml(c2.name)}
+              </button>
+              ${totalVotes > 0 && arenaTempVotes.v1 !== arenaTempVotes.v2 ? `
+                <button onclick="declareGroupWinner(${arenaTempVotes.v1 > arenaTempVotes.v2 ? c1.id : c2.id})" class="px-5 py-2 rounded-lg bg-goldAged hover:bg-goldLight text-obsidian text-sm font-semibold transition-colors">
+                  Confirmar por Mayoría
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("arena-body").innerHTML = cardsHtml + resolutionHtml;
+    }
+
+    function renderFighterArenaCard(c, side) {
+      const tierCls = TIER_STYLES[c.tier] || TIER_STYLES["Cúspide Humana"];
+      return `
+        <div class="rounded-xl bg-slateCard border border-borderSubtle p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-steelCold">Combatiente ${side} · Conf. ${c.conference}</span>
+              <h3 class="font-cinzel text-lg font-bold text-white leading-tight">${escapeHtml(c.name)}</h3>
+              <p class="text-xs text-goldAged">${escapeHtml(c.work)}</p>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${tierCls}">${c.tier}</span>
+          </div>
+
+          <div class="text-xs space-y-1 text-gray-300 bg-obsidian/60 p-3 rounded-lg border border-borderSubtle/60">
+            <p><span class="text-steelCold">Arma:</span> ${escapeHtml(c.weapon)}</p>
+            <p><span class="text-steelCold">Estilo:</span> ${escapeHtml(c.style)}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${c.traits.map(t => `<span class="text-[11px] px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-steelCold">${escapeHtml(t)}</span>`).join("")}
+          </div>
+
+          <p class="text-xs text-steelCold leading-relaxed">${escapeHtml(c.summary)}</p>
+
+          <!-- Barras comparativas -->
+          <div class="space-y-2 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <span class="text-goldLight font-medium">Poder Canon (Pleno Poder)</span>
+                <span class="text-white font-semibold">${c.canonPower}/100</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-obsidian overflow-hidden">
+                <div style="width: ${c.canonPower}%" class="h-full bg-goldAged rounded-full"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <span class="text-steelCold font-medium">Técnica Pura (Igualdad Física)</span>
+                <span class="text-white font-semibold">${c.pureSkill}/100</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-obsidian overflow-hidden">
+                <div style="width: ${c.pureSkill}%" class="h-full bg-steelCold rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resolveArenaCanon() {
+      if (!arenaContext) return;
+      const c1 = getChar(arenaContext.p1Id);
+      const c2 = getChar(arenaContext.p2Id);
+      const outcome = computeCanonDuel(c1, c2, state.ui.canonMode);
+
+      const record = {
+        winnerId: outcome.winner.id,
+        margin: outcome.margin,
+        mode: state.ui.canonMode,
+        chronicle: outcome.chronicle,
+        p1Id: c1.id,
+        p2Id: c2.id
+      };
+
+      if (arenaContext.type === "tournament") {
+        const key = getMatchKey(arenaContext.round, arenaContext.matchIdx);
+        const prev = state.tournament.canonResults[key];
+        if (prev && prev.winnerId !== record.winnerId) {
+          clearDownstream(arenaContext.round, arenaContext.matchIdx, "canon");
+        }
+        state.tournament.canonResults[key] = record;
+        saveState();
+        renderBracket();
+      } else {
+        arenaContext.quickCanonResult = record;
+        state.quick.history.unshift({
+          id: Date.now(),
+          version: "canon",
+          mode: state.ui.canonMode,
+          p1Id: c1.id,
+          p2Id: c2.id,
+          winnerId: outcome.winner.id,
+          detail: `Margen: ${outcome.margin}`
+        });
+        state.quick.history = state.quick.history.slice(0, 18);
+        saveState();
+        renderQuickView();
+      }
+
+      renderArenaModal();
+      showToast(`Canon: ${outcome.winner.name} vence (${outcome.margin}).`);
+    }
+
+    function adjustVote(side, delta) {
+      if (side === 1) arenaTempVotes.v1 = Math.max(0, arenaTempVotes.v1 + delta);
+      if (side === 2) arenaTempVotes.v2 = Math.max(0, arenaTempVotes.v2 + delta);
+      renderArenaModal();
+    }
+
+    function declareGroupWinner(winnerId) {
+      if (!arenaContext) return;
+      const record = {
+        winnerId,
+        votes1: arenaTempVotes.v1,
+        votes2: arenaTempVotes.v2,
+        note: arenaTempVotes.note.trim(),
+        p1Id: arenaContext.p1Id,
+        p2Id: arenaContext.p2Id
+      };
+
+      if (arenaContext.type === "tournament") {
+        const key = getMatchKey(arenaContext.round, arenaContext.matchIdx);
+        const prev = state.tournament.groupResults[key];
+        if (prev && prev.winnerId !== winnerId) {
+          clearDownstream(arenaContext.round, arenaContext.matchIdx, "group");
+        }
+        state.tournament.groupResults[key] = record;
+        saveState();
+        renderBracket();
+        renderArenaModal();
+        showToast(`Grupo: ${getChar(winnerId).name} avanza de ronda.`);
+      } else {
+        state.quick.history.unshift({
+          id: Date.now(),
+          version: "group",
+          p1Id: arenaContext.p1Id,
+          p2Id: arenaContext.p2Id,
+          winnerId,
+          detail: record.note || `Votos: ${record.votes1} - ${record.votes2}`
+        });
+        state.quick.history = state.quick.history.slice(0, 18);
+        saveState();
+        renderQuickView();
+        closeArenaModal();
+        showToast(`Grupo: ${getChar(winnerId).name} declarado vencedor.`);
+      }
+    }
+
+    // =========================================================================
+    // MODAL: SELECTOR DE ESPADACHÍN (PICKER)
+    // =========================================================================
+    function openPickerForSlot(slotIndex) {
+      pickerContext = { type: "slot", index: slotIndex };
+      document.getElementById("picker-title").textContent = `Asignar Casilla #${slotIndex + 1} (Ronda 1)`;
+      document.getElementById("picker-clear-slot-btn").classList.toggle("hidden", state.tournament.r1Slots[slotIndex] === null);
+      document.getElementById("picker-search").value = "";
+      document.getElementById("picker-conf").value = "all";
+      document.getElementById("picker-modal").classList.remove("hidden");
+      renderPickerList();
+    }
+
+    function openPickerForQuick(side) {
+      pickerContext = { type: "quick", side };
+      document.getElementById("picker-title").textContent = `Elegir Combatiente ${side === 1 ? 'A' : 'B'}`;
+      document.getElementById("picker-clear-slot-btn").classList.add("hidden");
+      document.getElementById("picker-search").value = "";
+      document.getElementById("picker-conf").value = "all";
+      document.getElementById("picker-modal").classList.remove("hidden");
+      renderPickerList();
+    }
+
+    function closePickerModal() {
+      document.getElementById("picker-modal").classList.add("hidden");
+      pickerContext = null;
+    }
+
+    function clearPickedSlot() {
+      if (!pickerContext || pickerContext.type !== "slot") return;
+      const idx = pickerContext.index;
+      state.tournament.r1Slots[idx] = null;
+      const mIdx = Math.floor(idx / 2);
+      delete state.tournament.canonResults[getMatchKey(1, mIdx)];
+      delete state.tournament.groupResults[getMatchKey(1, mIdx)];
+      clearDownstream(1, mIdx, "canon");
+      clearDownstream(1, mIdx, "group");
+      saveState();
+      closePickerModal();
+      renderBracket();
+    }
+
+    function renderPickerList() {
+      const q = document.getElementById("picker-search").value.toLowerCase().trim();
+      const conf = document.getElementById("picker-conf").value;
+      const usedIds = new Set(
+        pickerContext && pickerContext.type === "slot"
+          ? state.tournament.r1Slots.filter((id, i) => id !== null && i !== pickerContext.index)
+          : []
+      );
+
+      const filtered = state.characters.filter(c => {
+        if (conf !== "all" && c.conference !== conf) return false;
+        if (q && !(`${c.name} ${c.work} ${c.weapon}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("picker-list");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="col-span-2 text-center text-sm text-steelCold py-6">No se encontraron espadachines.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const isUsed = usedIds.has(c.id);
+        return `
+          <button ${isUsed ? 'disabled' : `onclick="selectPickedCharacter(${c.id})"`} class="text-left p-3 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isUsed
+              ? 'bg-obsidian/40 border-borderSubtle/40 opacity-40 cursor-not-allowed'
+              : 'bg-obsidian hover:bg-slateCard border-borderSubtle hover:border-goldAged/50 cursor-pointer'
+          }">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-white truncate">${escapeHtml(c.name)}</p>
+              <p class="text-xs text-steelCold truncate">${escapeHtml(c.work)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] text-goldAged font-semibold">C:${c.canonPower} · T:${c.pureSkill}</span>
+              <span class="text-[10px] text-steelCold">${isUsed ? 'En cuadro' : `Conf. ${c.conference}`}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectPickedCharacter(charId) {
+      if (!pickerContext) return;
+      if (pickerContext.type === "slot") {
+        const idx = pickerContext.index;
+        const oldId = state.tournament.r1Slots[idx];
+        state.tournament.r1Slots[idx] = charId;
+        if (oldId !== charId) {
+          const mIdx = Math.floor(idx / 2);
+          delete state.tournament.canonResults[getMatchKey(1, mIdx)];
+          delete state.tournament.groupResults[getMatchKey(1, mIdx)];
+          clearDownstream(1, mIdx, "canon");
+          clearDownstream(1, mIdx, "group");
+        }
+        saveState();
+        closePickerModal();
+        renderBracket();
+      } else if (pickerContext.type === "quick") {
+        if (pickerContext.side === 1) state.quick.p1Id = charId;
+        else state.quick.p2Id = charId;
+        saveState();
+        closePickerModal();
+        renderQuickView();
+      }
+    }
+
+    // =========================================================================
+    // VISTA B: DUELO RÁPIDO
+    // =========================================================================
+    function renderQuickView() {
+      const c1 = getChar(state.quick.p1Id);
+      const c2 = getChar(state.quick.p2Id);
+
+      document.getElementById("quick-p1-btn").innerHTML = c1 ? `
+        <p class="font-cinzel text-base font-bold text-goldLight">${escapeHtml(c1.name)}</p>
+        <p class="text-xs text-steelCold">${escapeHtml(c1.work)} · ${escapeHtml(c1.weapon)}</p>
+        <p class="text-[11px] text-gray-400 mt-1">Poder Canon: ${c1.canonPower} | Técnica Pura: ${c1.pureSkill}</p>
+      ` : `<p class="text-sm text-steelCold">Seleccionar espadachín...</p>`;
+
+      document.getElementById("quick-p2-btn").innerHTML = c2 ? `
+        <p class="font-cinzel text-base font-bold text-goldLight">${escapeHtml(c2.name)}</p>
+        <p class="text-xs text-steelCold">${escapeHtml(c2.work)} · ${escapeHtml(c2.weapon)}</p>
+        <p class="text-[11px] text-gray-400 mt-1">Poder Canon: ${c2.canonPower} | Técnica Pura: ${c2.pureSkill}</p>
+      ` : `<p class="text-sm text-steelCold">Seleccionar espadachín...</p>`;
+
+      const histEl = document.getElementById("quick-history-list");
+      if (state.quick.history.length === 0) {
+        histEl.innerHTML = `<p class="col-span-full text-sm text-steelCold italic">Todavía no hay duelos rápidos registrados.</p>`;
+        return;
+      }
+
+      histEl.innerHTML = state.quick.history.map(h => {
+        const p1 = getChar(h.p1Id);
+        const p2 = getChar(h.p2Id);
+        const w = getChar(h.winnerId);
+        if (!p1 || !p2 || !w) return "";
+        return `
+          <div class="p-3 rounded-xl bg-obsidian border border-borderSubtle space-y-1">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider">
+              <span class="${h.version === 'canon' ? 'text-goldAged' : 'text-steelCold'} font-semibold">
+                ${h.version === 'canon' ? `Canon (${h.mode === 'full' ? 'Pleno Poder' : 'Igualdad'})` : 'Votación Grupo'}
+              </span>
+            </div>
+            <p class="text-xs text-gray-300">${escapeHtml(p1.name)} vs ${escapeHtml(p2.name)}</p>
+            <p class="text-sm font-cinzel font-bold text-goldLight">Ganador: ${escapeHtml(w.name)}</p>
+            <p class="text-[11px] text-steelCold truncate">${escapeHtml(h.detail)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function randomizeQuickDuel() {
+      const len = state.characters.length;
+      const i1 = Math.floor(Math.random() * len);
+      let i2 = Math.floor(Math.random() * len);
+      while (i2 === i1) i2 = Math.floor(Math.random() * len);
+      state.quick.p1Id = state.characters[i1].id;
+      state.quick.p2Id = state.characters[i2].id;
+      saveState();
+      renderQuickView();
+    }
+
+    function clearQuickHistory() {
+      state.quick.history = [];
+      saveState();
+      renderQuickView();
+    }
+
+    // =========================================================================
+    // VISTA C: CATÁLOGO Y AÑADIR ESPADACHÍN
+    // =========================================================================
+    function renderCatalog() {
+      const q = document.getElementById("catalog-search").value.toLowerCase().trim();
+      const conf = document.getElementById("catalog-conf-filter").value;
+      const tier = document.getElementById("catalog-tier-filter").value;
+
+      const filtered = state.characters.filter(c => {
+        if (conf !== "all" && c.conference !== conf) return false;
+        if (tier !== "all" && c.tier !== tier) return false;
+        if (q && !(`${c.name} ${c.work} ${c.weapon} ${c.style}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById("catalog-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-steelCold py-10">No hay espadachines que coincidan con el filtro.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const tierCls = TIER_STYLES[c.tier] || TIER_STYLES["Cúspide Humana"];
+        return `
+          <div class="rounded-xl bg-slateDark border border-borderSubtle p-4 flex flex-col justify-between gap-3 hover:border-goldAged/40 transition-colors">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-steelCold">Conf. ${c.conference}</span>
+                  <h3 class="font-cinzel text-base font-bold text-white">${escapeHtml(c.name)}</h3>
+                  <p class="text-xs text-goldAged">${escapeHtml(c.work)}</p>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full border shrink-0 ${tierCls}">${c.tier}</span>
+              </div>
+
+              <div class="text-xs text-gray-300 space-y-0.5">
+                <p><span class="text-steelCold">Arma:</span> ${escapeHtml(c.weapon)}</p>
+                <p><span class="text-steelCold">Estilo:</span> ${escapeHtml(c.style)}</p>
+              </div>
+
+              <p class="text-xs text-steelCold leading-relaxed">${escapeHtml(c.summary)}</p>
+
+              <div class="flex flex-wrap gap-1">
+                ${c.traits.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-steelCold">${escapeHtml(t)}</span>`).join("")}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-borderSubtle/60 grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5">
+                  <span class="text-goldLight">Poder Canon</span>
+                  <span class="text-white font-semibold">${c.canonPower}</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-obsidian overflow-hidden">
+                  <div style="width: ${c.canonPower}%" class="h-full bg-goldAged"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5">
+                  <span class="text-steelCold">Técnica Pura</span>
+                  <span class="text-white font-semibold">${c.pureSkill}</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-obsidian overflow-hidden">
+                  <div style="width: ${c.pureSkill}%" class="h-full bg-steelCold"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAddCharacterModal() {
+      document.getElementById("add-char-form").reset();
+      document.getElementById("val-canon").textContent = "75";
+      document.getElementById("val-pure").textContent = "80";
+      document.getElementById("add-char-modal").classList.remove("hidden");
+    }
+
+    function closeAddCharacterModal() {
+      document.getElementById("add-char-modal").classList.add("hidden");
+    }
+
+    function handleAddCharacter(e) {
+      e.preventDefault();
+      const maxId = state.characters.reduce((max, c) => Math.max(max, c.id), 0);
+      const traitsRaw = document.getElementById("new-traits").value.trim();
+      const newChar = {
+        id: maxId + 1,
+        name: document.getElementById("new-name").value.trim(),
+        work: document.getElementById("new-work").value.trim(),
+        conference: "Custom",
+        weapon: document.getElementById("new-weapon").value.trim(),
+        style: document.getElementById("new-style").value.trim(),
+        tier: document.getElementById("new-tier").value,
+        traits: traitsRaw ? traitsRaw.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3) : ["Combatiente personalizado"],
+        summary: document.getElementById("new-summary").value.trim() || "Espadachín añadido por el grupo para el debate.",
+        canonPower: Number(document.getElementById("new-canon").value),
+        pureSkill: Number(document.getElementById("new-pure").value)
+      };
+
+      state.characters.push(newChar);
+      saveState();
+      closeAddCharacterModal();
+      renderAll();
+      showToast(`${newChar.name} añadido al Panteón.`);
+    }
+
+    // =========================================================================
+    // EXPORTAR / IMPORTAR JSON
+    // =========================================================================
+    function exportState() {
+      try {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `panteon_del_acero_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Torneo exportado en JSON.");
+      } catch (e) {
+        showToast("No se pudo exportar el archivo.");
+      }
+    }
+
+    function triggerImport() {
+      document.getElementById("import-file-input").click();
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.tournament || !imported.characters) {
+            throw new Error("Formato inválido");
+          }
+          state = imported;
+          saveState();
+          renderAll();
+          showToast("Torneo importado correctamente.");
+        } catch (err) {
+          showToast("El archivo JSON no tiene un formato válido.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // =========================================================================
+    // UTILIDADES UI (CONFIRMACIÓN, TOAST, ESCAPE HTML)
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById("confirm-ok-btn").onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      };
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirm-modal").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2.5 rounded-xl bg-slateCard border border-goldAged/40 text-xs sm:text-sm text-goldLight shadow-xl fade-in";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Arrancar aplicación al cargar
+    window.onload = init;
+  </script>
+</body>
+</html>
